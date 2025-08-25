@@ -148,8 +148,7 @@
         // Clear current options
         floorSelect.innerHTML = '<option value="">Select Floor</option>';
 
-        if (hostelId) {
-            console.log('Fetching floors for hostel ID:', hostelId);
+                if (hostelId) {
             // Fetch floors for selected hostel
             fetch(`/admin/floors?hostel_id=${hostelId}`, {
                 headers: {
@@ -158,14 +157,12 @@
                 }
             })
                 .then(response => {
-                    console.log('Response status:', response.status);
                     if (!response.ok) {
                         throw new Error('Network response was not ok');
                     }
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Received data:', data);
                     if (data.error) {
                         console.error('Server error:', data.error);
                         return;
