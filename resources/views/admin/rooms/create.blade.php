@@ -41,7 +41,7 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label for="floor_id" class="form-label">Floor *</label>
-                            <select class="form-select @error('floor_id') is-invalid @enderror" id="floor_id" name="floor_id" required>
+                            <select class="form-select @error('floor_id') is-invalid @enderror" id="floor_id" name="floor_id">
                                 <option value="">Select Floor</option>
                             </select>
                             @error('floor_id')
@@ -137,32 +137,53 @@
         </div>
     </div>
 
-    @push('scripts')
-    <script>
-        document.getElementById('hostel_id').addEventListener('change', function() {
-            const hostelId = this.value;
-            const floorSelect = document.getElementById('floor_id');
+    @endsection
 
-            // Clear current options
-            floorSelect.innerHTML = '<option value="">Select Floor</option>';
+@section('js')
+<script>
+    document.getElementById('hostel_id').addEventListener('change', function() {
+        const hostelId = this.value;
+        const floorSelect = document.getElementById('floor_id');
 
-            if (hostelId) {
-                // Fetch floors for selected hostel
-                fetch(`/admin/floors?hostel_id=${hostelId}`)
-                    .then(response => response.json())
-                    .then(floors => {
-                        floors.forEach(floor => {
-                            const option = document.createElement('option');
-                            option.value = floor.id;
-                            option.textContent = `Floor ${floor.num}`;
-                            floorSelect.appendChild(option);
-                        });
-                    })
-                    .catch(error => {
-                        console.error('Error fetching floors:', error);
+        // Clear current options
+        floorSelect.innerHTML = '<option value="">Select Floor</option>';
+
+        if (hostelId) {
+            console.log('Fetching floors for hostel ID:', hostelId);
+            // Fetch floors for selected hostel
+            fetch(`/admin/floors?hostel_id=${hostelId}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Received data:', data);
+                    if (data.error) {
+                        console.error('Server error:', data.error);
+                        return;
+                    }
+
+                    data.forEach(floor => {
+                        const option = document.createElement('option');
+                        option.value = floor.id;
+                        option.textContent = `Floor ${floor.num}`;
+                        floorSelect.appendChild(option);
                     });
-            }
-        });
-    </script>
-    @endpush
+                })
+                .catch(error => {
+                    console.error('Error fetching floors:', error);
+                    // Optionally show user-friendly error message
+                    floorSelect.innerHTML = '<option value="">Error loading floors</option>';
+                });
+        }
+    });
+</script>
 @endsection
